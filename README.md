@@ -12,28 +12,34 @@ This project simulates a media upload service using gRPC for communication and S
 ## Project Structure
 
 ```bash
-media-upload-system/
-├── media-upload-grpc/  # gRPC server + gRPC and Protocol Buffers definitions
-├── producer-service/   # Video producer
-├── consumer-service/   # Web interface
-└── pom.xml             # Parent Maven project
+grpc-media-upload-service/
+├── media-upload-grpc/   # gRPC service definitions and Protocol Buffers
+├── producer/            # CLI app that reads and uploads video files
+├── consumer/            # Spring Boot app that receives and stores videos
+│   └── src/main/
+│       ├── java/        # Application entry point, gRPC server, and storage service
+│       └── resources/   # Application configuration and web interface (HTML, CSS, JS)
+├── data/
+│   └── videos/          # Directory for storing uploaded video files
+└── pom.xml              # Parent Maven project
+```
+
+## Build
+```bash
+mvn clean install # if u wanna rebuild else just do
+
+mvn install
 ```
 
 ## Running the app
-gRPC server
-```bash
-# Terminal 1
-mvn -f media-upload-grpc/pom.xml exec:java
-```
-
 Consumer server
 ```bash
-# Terminal 2
+# Terminal 1
 mvn -f consumer/pom.xml spring-boot:run
 ```
 
 Producer server
 ```bash
-# Terminal 3
+# Terminal 2
 mvn -f producer/pom.xml exec:java
 ```
