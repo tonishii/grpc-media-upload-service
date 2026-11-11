@@ -39,5 +39,5 @@ mvn -f consumer/pom.xml spring-boot:run
 Producer server
 ```bash
 # Terminal 2
-mvn -f producer/pom.xml exec:java
+mvn -f producer/pom.xml exec:exec
 ```

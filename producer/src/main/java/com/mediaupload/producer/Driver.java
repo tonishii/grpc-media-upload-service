@@ -31,40 +31,43 @@ public class Driver {
     int serverPort = Integer.parseInt(props.getProperty("server.port", "3636"));
     int defaultWorkerCount = Integer.parseInt(props.getProperty("producer.worker.count", "3"));
 
-    Scanner scanner = new Scanner(System.in);
-    System.out.print("Enter number of producer threads (p) [default " + defaultWorkerCount + "]: ");
+    try (Scanner scanner = new Scanner(System.in)) {
+      System.out.print("Enter number of producer threads (p) [default " + defaultWorkerCount + "]: ");
 
-    String inputStr = scanner.nextLine().trim();
-    int p = inputStr.isEmpty() ? defaultWorkerCount : Integer.parseInt(inputStr);
+      String inputStr = scanner.nextLine().trim();
+      int p = inputStr.isEmpty() ? defaultWorkerCount : Integer.parseInt(inputStr);
 
-    System.out.println("Connecting to gRPC server at " + serverAddress + ":" + serverPort + " with " + p + " threads...");
+      System.out.println("Connecting to gRPC server at " + serverAddress + ":" + serverPort + " with " + p + " threads...");
 
-    // 1. create gRPC Channel using config port
-    ManagedChannel channel = ManagedChannelBuilder.forAddress(serverAddress, serverPort)
-            .usePlaintext()
-            .build();
+      // 1. create gRPC Channel using config port
+      ManagedChannel channel = ManagedChannelBuilder.forAddress(serverAddress, serverPort)
+              .usePlaintext()
+              .build();
 
-    ExecutorService executor = Executors.newFixedThreadPool(p);
+      ExecutorService executor = Executors.newFixedThreadPool(p);
 
-    String baseDir = "data/inputs";
+      String baseDir = "data";
 
-    // 2. assign a specific folder to each thread
-    for (int i = 1; i <= p; i++) {
-      String folderPath = baseDir + "/folder_" + i;
+      // 2. assign a specific folder to each thread
+      for (int i = 1; i <= p; i++) {
+        String folderPath = baseDir + "/folder_" + i;
 
-      // create the input folder if it doesn't exist
-      try {
-        Files.createDirectories(Paths.get(folderPath));
-      } catch (IOException e) {
-        System.err.println("Could not create directory: " + folderPath);
+        // create the input folder if it doesn't exist
+        try {
+          Files.createDirectories(Paths.get(folderPath));
+        } catch (IOException e) {
+          System.err.println("Could not create directory: " + folderPath);
+        }
+
+        executor.submit(new Task(channel, folderPath, i));
       }
 
-      executor.submit(new Task(channel, folderPath, i));
+      channel.shutdown();
+      executor.shutdown();
+      executor.awaitTermination(3, TimeUnit.SECONDS);
+    } catch (NumberFormatException e) {
+      e.printStackTrace();
     }
-
-    channel.shutdown();
-    executor.shutdown();
-    executor.awaitTermination(3, TimeUnit.SECONDS);
     System.out.println("All producer threads finished.");
   }
 }
