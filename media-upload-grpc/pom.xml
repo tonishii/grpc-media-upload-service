@@ -9,11 +9,8 @@
     <version>1.0-SNAPSHOT</version>
   </parent>
 
-  <groupId>com.mediaupload</groupId>
   <artifactId>media-upload-grpc</artifactId>
-  <version>1.0-SNAPSHOT</version>
   <name>media-upload-grpc</name>
-  <url>http://maven.apache.org</url>
 
   <dependencies>
     <!-- Protocol Buffers -->

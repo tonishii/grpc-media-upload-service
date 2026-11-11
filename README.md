@@ -1,10 +1,8 @@
-# grpc-media-upload-service
-
 # Media Upload Simulation (Producer-Consumer)
 This project simulates a media upload service using gRPC for communication and Spring Boot for the consumer GUI.
 
 ## Prerequisites
-* **Java:** JDK 17 or higher
+* **Java:** JDK 19 or higher
 * **Build Tool:** Apache Maven 3.8+
 * Spring Boot
 * gRPC & Protocol Buffers
