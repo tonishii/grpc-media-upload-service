@@ -62,9 +62,17 @@ public class Driver {
         executor.submit(new Task(channel, folderPath, i));
       }
 
-      channel.shutdown();
+      // had to fix this cuz grpc channel was being shutdown before the producer threads finish
       executor.shutdown();
-      executor.awaitTermination(3, TimeUnit.SECONDS);
+
+      try {
+        while (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
+          System.out.println("Waiting for producer threads...");
+        }
+      } finally {
+        channel.shutdown();
+        channel.awaitTermination(5, TimeUnit.SECONDS);
+      }
     } catch (NumberFormatException e) {
       e.printStackTrace();
     }
