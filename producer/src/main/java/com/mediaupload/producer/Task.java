@@ -39,11 +39,87 @@ public class Task implements Runnable {
         }
 
         for (File file : files) {
-            uploadFile(file);
+            File compressedFile = null;
+
+            try {
+                // compress first then upload
+                compressedFile = compressVideo(file);
+                uploadFile(compressedFile, file.getName());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (IOException e) {
+                System.err.println("Thread " + threadId + ": Compression failed - " + e.getMessage());
+            } finally {
+                // delete temp file
+                if (compressedFile != null && compressedFile.exists()) {
+                    if (!compressedFile.delete()) {
+                        System.err.println("Failed to delete temporary file: " + compressedFile.getName());
+                    }
+                }
+            }
         }
     }
 
-    private void uploadFile(File file) {
+    private File compressVideo(File file) throws IOException, InterruptedException {
+
+        // create temp file
+        File output = File.createTempFile("compressed-", ".mp4");
+
+        Process process = null;
+        boolean success = false;
+
+        try {
+            // just a simple compression command, lower crf if u want higher quality or smth
+            ProcessBuilder pb = new ProcessBuilder(
+                    "ffmpeg",
+                    "-y",
+                    "-i", file.getAbsolutePath(),
+                    "-c:v", "libx264",
+                    "-preset", "veryfast",
+                    "-crf", "28",
+                    "-movflags", "+faststart",
+                    output.getAbsolutePath()
+            );
+
+            pb.inheritIO();
+
+            process = pb.start();
+            int exitCode = process.waitFor();
+
+            if (exitCode != 0 || output.length() == 0) {
+                throw new IOException(
+                        "FFmpeg compression failed with exit code " + exitCode
+                );
+            }
+
+            long originalSize = file.length();
+            long compressedSize = output.length();
+
+            System.out.println("Thread " + threadId + " compressed: " + file.getName());
+            System.out.println("Original size: " + originalSize + " bytes");
+            System.out.println("Compressed size: " + compressedSize + " bytes");
+
+            if (originalSize > 0) {
+                double reduction = ((double)(originalSize-compressedSize)/originalSize) * 100;
+                System.out.printf("Size reduction: %.2f%%%n", reduction);
+            }
+
+            success = true;
+            return output;
+        } catch (InterruptedException e) {
+            if (process != null) {
+                process.destroyForcibly();
+            }
+            throw e;
+        } finally {
+            if (!success && output.exists() && !output.delete()){
+                System.err.println("Could not delete failed compression output: " + output.getAbsolutePath());
+            }
+        }
+    }
+
+    private void uploadFile(File file, String origName) {
         // Create async stub for client streaming
         MediaUploadServiceGrpc.MediaUploadServiceStub asyncStub = MediaUploadServiceGrpc.newStub(channel);
         CountDownLatch finishLatch = new CountDownLatch(1);
@@ -62,7 +138,7 @@ public class Task implements Runnable {
 
             @Override
             public void onCompleted() {
-                System.out.println("Thread " + threadId + " finished uploading " + file.getName());
+                System.out.println("Thread " + threadId + " finished uploading " + origName);
                 finishLatch.countDown();
             }
         };
@@ -75,7 +151,7 @@ public class Task implements Runnable {
 
             while ((bytesRead = fis.read(buffer)) != -1) {
                 UploadRequest request = UploadRequest.newBuilder()
-                        .setFilename(file.getName())
+                        .setFilename(origName)
                         .setChunk(ByteString.copyFrom(buffer, 0, bytesRead))
                         .build();
                 requestObserver.onNext(request);
