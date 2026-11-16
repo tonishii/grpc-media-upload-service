@@ -1,22 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Media Upload</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eeeeee">
+    <title>ChooChooBrains</title>
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/4.0.0/uicons-thin-rounded/css/uicons-thin-rounded.css">
     <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
   </head>
-
   <body>
-
-    <div class="container">
-      <h1>Media Upload</h1>
-
-      <input type="file" id="file">
-
-      <button onclick="upload()">Upload</button>
-
-      <p id="status">Select a media file to begin.</p>
-    </div>
-
-    <script src="script.js"></script>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./" aria-label="ChooChooBrains home">
+          <img class="brand-logo" src="assets/choochoobrains.png" alt="ChooChooBrains" width="1601" height="509">
+        </a>
+        <label class="search-box">
+          <i class="fi fi-rr-search" aria-hidden="true"></i>
+          <input id="search" type="search" placeholder="Search your videos" aria-label="Search your videos" autocomplete="off">
+        </label>
+      </div>
+    </header>
+    <main class="library">
+      <div class="library-toolbar">
+        <div class="library-label"><h1>Video library</h1><span class="count" id="video-count">0</span></div>
+        <div class="library-actions">
+          <label class="sort-label">Sort by
+            <select id="sort" aria-label="Sort videos">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </label>
+          <button id="refresh" class="refresh-button" type="button">
+            <i class="fi fi-sr-rotate-right" aria-hidden="true"></i>
+            Refresh
+          </button>
+        </div>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section id="video-grid" class="video-grid" aria-label="Uploaded videos" aria-busy="true"></section>
+      <div id="empty-state" class="empty-state" hidden>
+        <i class="fi fi-tr-play-alt empty-icon" aria-hidden="true"></i>
+        <h2 id="empty-title">Getting your videos...</h2>
+        <p id="empty-description">Connecting to the consumer's video folder.</p>
+        <button id="clear-search" class="text-button" type="button" hidden>Clear search</button>
+      </div>
+    </main>
+    <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
+      <div class="player-header"><h2 id="player-title"></h2><button id="close-player" class="close-button" type="button" aria-label="Close video">×</button></div>
+      <video id="full-player" controls playsinline preload="metadata"></video>
+      <p id="player-error" class="player-error" role="status" hidden>This video cannot be played in this browser. Try downloading it to watch locally.</p>
+      <div class="player-footer"><span id="player-details"></span><a id="download-video" download>Download video <span aria-hidden="true">↗</span></a></div>
+    </dialog>
   </body>
 </html>
