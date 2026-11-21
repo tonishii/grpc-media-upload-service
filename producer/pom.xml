@@ -35,13 +35,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.7.0</version>
         <configuration>
-          <executable>java</executable>
-          <workingDirectory>${project.basedir}</workingDirectory>
-          <arguments>
-            <argument>-classpath</argument>
-            <classpath/>
-            <argument>com.mediaupload.producer.Driver</argument>
-          </arguments>
+          <mainClass>com.mediaupload.producer.Driver</mainClass>
         </configuration>
       </plugin>
     </plugins>
